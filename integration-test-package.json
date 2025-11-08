@@ -1,0 +1,13 @@
+{
+    "name": "attendance-system-integration-tests",
+    "version": "1.0.0",
+    "description": "Integration tests for the Attendance System",
+    "main": "integration-test.js",
+    "scripts": {
+        "test": "node integration-test.js",
+        "test:verbose": "LOG_LEVEL=debug node integration-test.js"
+    },
+    "dependencies": {
+        "axios": "^1.6.0"
+    }
+}

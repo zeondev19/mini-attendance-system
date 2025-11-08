@@ -1,0 +1,23 @@
+{
+    "name": "attendance-system",
+    "version": "1.0.0",
+    "description": "Mini Attendance System - Distributed microservices application",
+    "private": true,
+    "workspaces": [
+        "services/*",
+        "frontend"
+    ],
+    "scripts": {
+        "dev": "echo 'Use docker-compose up for development'",
+        "build": "npm run build --workspaces",
+        "clean": "npm run clean --workspaces"
+    },
+    "keywords": [
+        "attendance",
+        "microservices",
+        "typescript",
+        "docker"
+    ],
+    "author": "",
+    "license": "MIT"
+}
