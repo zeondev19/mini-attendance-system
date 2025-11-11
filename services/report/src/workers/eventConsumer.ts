@@ -57,24 +57,37 @@ async function processEvent(event: AttendanceEvent): Promise<void> {
   if (type === 'check-in') {
     // Handle check-in event
     if (existingSummary) {
-      // Update existing summary with new check-in time
-      const status = calculateStatus(time, existingSummary.check_out_time);
-      const workHours = calculateWorkHours(time, existingSummary.check_out_time);
+      // Only update check-in if this is earlier than existing OR if no check-in exists
+      const shouldUpdateCheckIn = !existingSummary.check_in_time || time < existingSummary.check_in_time;
+      
+      if (shouldUpdateCheckIn) {
+        const status = calculateStatus(time, existingSummary.check_out_time);
+        const workHours = calculateWorkHours(time, existingSummary.check_out_time);
 
-      await AttendanceSummaryModel.update(existingSummary.id, {
-        checkInTime: time,
-        status,
-        workHours,
-      });
+        await AttendanceSummaryModel.update(existingSummary.id, {
+          checkInTime: time,
+          status,
+          workHours,
+        });
 
-      logger.info('Updated summary with check-in', {
-        summaryId: existingSummary.id,
-        employeeId,
-        date,
-        checkInTime: time,
-        status,
-        workHours,
-      });
+        logger.info('Updated summary with earlier check-in', {
+          summaryId: existingSummary.id,
+          employeeId,
+          date,
+          checkInTime: time,
+          previousCheckIn: existingSummary.check_in_time,
+          status,
+          workHours,
+        });
+      } else {
+        logger.info('Skipped check-in update (not earlier than existing)', {
+          summaryId: existingSummary.id,
+          employeeId,
+          date,
+          newCheckIn: time,
+          existingCheckIn: existingSummary.check_in_time,
+        });
+      }
     } else {
       // Create new summary with check-in
       const status = calculateStatus(time, null);
@@ -98,24 +111,37 @@ async function processEvent(event: AttendanceEvent): Promise<void> {
   } else if (type === 'check-out') {
     // Handle check-out event
     if (existingSummary) {
-      // Update existing summary with check-out time
-      const status = calculateStatus(existingSummary.check_in_time, time);
-      const workHours = calculateWorkHours(existingSummary.check_in_time, time);
+      // Only update check-out if this is later than existing OR if no check-out exists
+      const shouldUpdateCheckOut = !existingSummary.check_out_time || time > existingSummary.check_out_time;
+      
+      if (shouldUpdateCheckOut) {
+        const status = calculateStatus(existingSummary.check_in_time, time);
+        const workHours = calculateWorkHours(existingSummary.check_in_time, time);
 
-      await AttendanceSummaryModel.update(existingSummary.id, {
-        checkOutTime: time,
-        status,
-        workHours,
-      });
+        await AttendanceSummaryModel.update(existingSummary.id, {
+          checkOutTime: time,
+          status,
+          workHours,
+        });
 
-      logger.info('Updated summary with check-out', {
-        summaryId: existingSummary.id,
-        employeeId,
-        date,
-        checkOutTime: time,
-        status,
-        workHours,
-      });
+        logger.info('Updated summary with later check-out', {
+          summaryId: existingSummary.id,
+          employeeId,
+          date,
+          checkOutTime: time,
+          previousCheckOut: existingSummary.check_out_time,
+          status,
+          workHours,
+        });
+      } else {
+        logger.info('Skipped check-out update (not later than existing)', {
+          summaryId: existingSummary.id,
+          employeeId,
+          date,
+          newCheckOut: time,
+          existingCheckOut: existingSummary.check_out_time,
+        });
+      }
     } else {
       // Create new summary with only check-out (unusual case)
       // This shouldn't happen normally, but we handle it gracefully

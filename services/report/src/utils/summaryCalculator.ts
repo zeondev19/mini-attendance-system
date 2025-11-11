@@ -105,14 +105,19 @@ export function calculateStatus(
 }
 
 /**
- * Extract date from ISO timestamp
- * @param timestamp - ISO 8601 timestamp string
- * @returns Date string in YYYY-MM-DD format
+ * Extract date from ISO timestamp in Asia/Jakarta timezone
+ * @param timestamp - ISO 8601 timestamp string or MySQL datetime string
+ * @returns Date string in YYYY-MM-DD format (in Asia/Jakarta timezone)
  */
 export function extractDate(timestamp: string): string {
   try {
     const date = new Date(timestamp);
-    return date.toISOString().split('T')[0];
+    // Convert to Asia/Jakarta timezone (UTC+7)
+    const jakartaDate = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+    const year = jakartaDate.getFullYear();
+    const month = (jakartaDate.getMonth() + 1).toString().padStart(2, '0');
+    const day = jakartaDate.getDate().toString().padStart(2, '0');
+    return `${year}-${month}-${day}`;
   } catch (error) {
     logger.error('Failed to extract date from timestamp', {
       timestamp,
@@ -123,16 +128,18 @@ export function extractDate(timestamp: string): string {
 }
 
 /**
- * Extract time from ISO timestamp
- * @param timestamp - ISO 8601 timestamp string
- * @returns Time string in HH:MM:SS format
+ * Extract time from ISO timestamp in Asia/Jakarta timezone
+ * @param timestamp - ISO 8601 timestamp string or MySQL datetime string
+ * @returns Time string in HH:MM:SS format (in Asia/Jakarta timezone)
  */
 export function extractTime(timestamp: string): string {
   try {
     const date = new Date(timestamp);
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    const seconds = date.getSeconds().toString().padStart(2, '0');
+    // Convert to Asia/Jakarta timezone (UTC+7)
+    const jakartaDate = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Jakarta' }));
+    const hours = jakartaDate.getHours().toString().padStart(2, '0');
+    const minutes = jakartaDate.getMinutes().toString().padStart(2, '0');
+    const seconds = jakartaDate.getSeconds().toString().padStart(2, '0');
     return `${hours}:${minutes}:${seconds}`;
   } catch (error) {
     logger.error('Failed to extract time from timestamp', {
